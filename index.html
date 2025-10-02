@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechNova Hackathon 2025 - Cast Your Vote</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111827; /* Dark background */
+            background-image:
+                radial-gradient(at 27% 37%, hsla(215, 98%, 61%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 97% 21%, hsla(125, 98%, 72%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 52% 99%, hsla(355, 98%, 76%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 10% 29%, hsla(256, 96%, 68%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 97% 96%, hsla(38, 60%, 74%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 33% 50%, hsla(222, 67%, 73%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 79% 53%, hsla(343, 68%, 79%, 0.1) 0px, transparent 50%);
+        }
+        .vote-card {
+            background-color: rgba(31, 41, 55, 0.8); /* Semi-transparent dark gray */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .countdown-segment {
+            background-color: #1F2937;
+        }
+        .vote-btn {
+            transition: all 0.3s ease;
+        }
+        .vote-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        .vote-btn.selected {
+            background-color: #2563EB;
+            color: white;
+            border-color: #2563EB;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="voting-card" class="vote-card w-full max-w-lg rounded-2xl text-white text-center shadow-2xl">
+        
+        <div class="p-6 sm:p-8">
+            <!-- Header -->
+            <p class="text-lg font-semibold text-gray-300 mb-4">Methodist College of Engineering & Technology</p>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-cyan-400">TechNova Hackathon 2025</h1>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-2">Cast Your Vote</h2>
+            <p class="text-gray-400 mt-4 text-base sm:text-lg">The first 12 hours are complete! We’re rescheduling the final 12 hours and need your preference to finalize the schedule.</p>
+
+            <!-- Countdown Timer -->
+            <div id="countdown-container" class="my-8">
+                <p class="uppercase text-sm font-semibold tracking-widest text-gray-300 mb-3">Voting Closes In</p>
+                <div id="timer" class="flex justify-center space-x-2 sm:space-x-4">
+                    <div class="countdown-segment text-center p-3 rounded-lg w-20 sm:w-24">
+                        <div id="hours" class="text-3xl sm:text-4xl font-bold">00</div>
+                        <div class="text-xs text-gray-400">Hours</div>
+                    </div>
+                    <div class="countdown-segment text-center p-3 rounded-lg w-20 sm:w-24">
+                        <div id="minutes" class="text-3xl sm:text-4xl font-bold">00</div>
+                        <div class="text-xs text-gray-400">Minutes</div>
+                    </div>
+                    <div class="countdown-segment text-center p-3 rounded-lg w-20 sm:w-24">
+                        <div id="seconds" class="text-3xl sm:text-4xl font-bold">00</div>
+                        <div class="text-xs text-gray-400">Seconds</div>
+                    </div>
+                </div>
+            </div>
+        
+        <!-- Voting Closed Message -->
+        <div id="voting-closed-message" class="hidden my-8 p-4 bg-red-900/50 border border-red-700 rounded-lg">
+            <p class="text-xl font-bold text-red-300">Voting has ended!</p>
+            <p class="text-red-400">The schedule will be announced shortly.</p>
+        </div>
+
+
+        <!-- Voting Options -->
+        <div id="vote-options" class="space-y-4 sm:space-y-0 sm:flex sm:justify-center sm:space-x-4">
+            <button id="vote-friday" class="vote-btn w-full sm:w-auto text-lg font-semibold py-3 px-10 rounded-lg border-2 border-gray-600 bg-gray-700/50 hover:bg-blue-600 hover:border-blue-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                📅 Friday
+            </button>
+            <button id="vote-saturday" class="vote-btn w-full sm:w-auto text-lg font-semibold py-3 px-10 rounded-lg border-2 border-gray-600 bg-gray-700/50 hover:bg-blue-600 hover:border-blue-600 disabled:opacity-50 disabled:cursor-not-allowed">
+                📅 Saturday
+            </button>
+        </div>
+        
+        <!-- Confirmation Message -->
+        <div id="confirmation-message" class="hidden mt-6 p-3 bg-green-900/50 border border-green-700 rounded-lg">
+            <p class="font-semibold text-green-300">✅ Thank you for voting! Your preference has been recorded.</p>
+        </div>
+
+        <p class="text-gray-500 text-sm mt-8">Voting closes today at 9:00 PM IST.</p>
+    </div>
+    
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elements ---
+            const hoursEl = document.getElementById('hours');
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
+            const voteFridayBtn = document.getElementById('vote-friday');
+            const voteSaturdayBtn = document.getElementById('vote-saturday');
+            const confirmationMessage = document.getElementById('confirmation-message');
+            const countdownContainer = document.getElementById('countdown-container');
+            const votingClosedMessage = document.getElementById('voting-closed-message');
+            const voteOptions = document.getElementById('vote-options');
+
+
+            // --- Countdown Logic ---
+            const now = new Date();
+            const deadline = new Date(now);
+            deadline.setHours(21, 0, 0, 0); // Set deadline to 9:00 PM today
+
+            function updateTimer() {
+                const totalSeconds = Math.max(0, (deadline - new Date()) / 1000);
+
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = Math.floor(totalSeconds % 60);
+                
+                hoursEl.textContent = String(hours).padStart(2, '0');
+                minutesEl.textContent = String(minutes).padStart(2, '0');
+                secondsEl.textContent = String(seconds).padStart(2, '0');
+
+                if (totalSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    handleVotingEnd();
+                }
+            }
+
+            function handleVotingEnd() {
+                // Hide timer and voting buttons
+                countdownContainer.classList.add('hidden');
+                voteOptions.classList.add('hidden');
+                confirmationMessage.classList.add('hidden');
+
+                // Show closed message
+                votingClosedMessage.classList.remove('hidden');
+
+                // Disable buttons just in case
+                voteFridayBtn.disabled = true;
+                voteSaturdayBtn.disabled = true;
+            }
+
+            const timerInterval = setInterval(updateTimer, 1000);
+            updateTimer(); // Initial call to display timer immediately
+
+            // --- Voting Logic ---
+            function castVote(selectedOption) {
+                // Disable both buttons after voting
+                voteFridayBtn.disabled = true;
+                voteSaturdayBtn.disabled = true;
+
+                // Add selected class to the chosen button
+                if (selectedOption === 'friday') {
+                    voteFridayBtn.classList.add('selected');
+                } else if (selectedOption === 'saturday') {
+                    voteSaturdayBtn.classList.add('selected');
+                }
+
+                // Show confirmation message
+                confirmationMessage.classList.remove('hidden');
+            }
+
+            voteFridayBtn.addEventListener('click', () => castVote('friday'));
+            voteSaturdayBtn.addEventListener('click', () => castVote('saturday'));
+        });
+    </script>
+</body>
+</html>
+
+
+
